@@ -126,7 +126,7 @@ function renderLibrary() {
 
 async function loadLibrary() {
   try {
-    const response = await fetch("./assets/library/manifest.json?v=20261203-5", { cache: "no-store" });
+    const response = await fetch("./assets/library/manifest.json?v=20261203-6", { cache: "no-store" });
     if (!response.ok) throw new Error("manifest unavailable");
     const data = await response.json();
     libraryItems = Array.isArray(data) ? data : [];
@@ -206,31 +206,15 @@ function renderSegmentationLegend(item) {
   });
 }
 
-function applyResultMetadata() {
+function applyResultDetails() {
   const item = selectedSource?.item;
-  const metrics = item?.metrics || [
-    { label: "目标区域", value: "待导入" },
-    { label: "分割体积", value: "待导入" },
-    { label: "置信度", value: "待导入" }
-  ];
-  const visibleMetrics = metrics.slice(0, 4);
-  visibleMetrics.forEach((metric, index) => {
-    $(`#metricLabel${index + 1}`).textContent = metric.label;
-    $(`#metricValue${index + 1}`).textContent = metric.value;
-  });
-  const hasFourthMetric = visibleMetrics.length === 4;
-  $("#metricItem4").hidden = !hasFourthMetric;
-  $("#resultMetrics").classList.toggle("has-four", hasFourthMetric);
-
   renderSegmentationLegend(item);
   $("#resultDisclaimer").textContent = item?.category === "大脑"
-    ? "脑部 Dice 为对应病例的三维分割指标，并非当前二维切片的单片指标；当对比区域中的某一类别均为空时，该类别 Dice 可能记为 1.000。结果仅用于科研演示，不代表临床结论。"
+    ? "原始脑部影像与对应分割区域同步展示；颜色用于区分肿瘤区域，仅供科研演示。"
     : item?.category === "心脏"
-      ? "彩色区域用于区分心脏结构分割范围；页面数值为演示素材随附的病例级量化指标，不是网页根据当前单张切片重新计算的结果。"
-      : "彩色区域为分割结果展示；页面数值为演示素材随附的病例级量化指标，不是网页根据当前单张切片重新计算的结果。";
-  $("#resultLabel").textContent = item?.code
-    ? item.code
-    : "DEMO RESULT";
+      ? "原始心脏影像与对应结构分割区域同步展示；仅供科研可视化展示。"
+      : "原始前列腺影像与对应分割区域同步展示；仅供科研可视化展示。";
+  $("#resultLabel").textContent = "分割结果";
 }
 
 function completeDemo() {
@@ -239,11 +223,13 @@ function completeDemo() {
   $("#resultEmpty").classList.add("hide");
   $("#resultEmpty").classList.remove("processing");
   $("#resultContent").classList.add("show");
+  $("#demoOriginal").src = selectedSource?.item.input || "./assets/library/inputs/heart-acdc-001.webp";
+  $("#demoOriginal").alt = `${selectedSource?.item.title || "医学影像"}原始影像`;
   $("#demoResult").src = selectedSource?.result || DEFAULT_RESULT_URL;
   $("#demoResult").alt = selectedSource?.item.category === "心脏"
     ? `${selectedSource.item.title}心脏结构分割结果`
     : `${selectedSource?.item.title || "医学影像"}分割叠加结果`;
-  applyResultMetadata();
+  applyResultDetails();
   updateProgress(100, "分割演示完成");
   setWorkflowStage("result");
   updateRunAvailability();
