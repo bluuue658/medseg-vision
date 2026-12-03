@@ -308,12 +308,13 @@ footer { color: #607680; }
 .source-tabs button.active { color: #c9e7dc; background: linear-gradient(135deg, rgba(64,136,111,.28), rgba(38,94,115,.23)); box-shadow: inset 0 0 0 1px rgba(119,193,167,.17), 0 5px 14px rgba(0,10,16,.16); }
 .source-pane { min-height: 292px; }
 .source-pane[hidden] { display: none !important; }
-.library-toolbar { display: grid; grid-template-columns: 1fr 112px; gap: 8px; }
+.library-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 210px); gap: 8px; }
 .library-search { height: 35px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid rgba(137,171,180,.19); border-radius: 8px; background: rgba(255,255,255,.035); }
 .library-search svg { width: 14px; flex: 0 0 auto; fill: none; stroke: #6f8f99; stroke-width: 1.7; }
 .library-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: #d9e6e9; background: transparent; font-size: 9px; }
 .library-search input::placeholder { color: #647983; }
 .library-toolbar select { height: 35px; padding: 0 28px 0 10px; border: 1px solid rgba(137,171,180,.19); border-radius: 8px; outline: 0; color: #adc0c6; background: #102735; font-size: 9px; }
+.library-toolbar select[hidden] { display: none; }
 .library-caption { display: flex; justify-content: space-between; margin: 11px 1px 8px; color: #7f979f; font-size: 8px; }
 .library-caption small { color: #5f7780; }
 .library-grid { min-height: 200px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 7px; }

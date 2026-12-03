@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0">
   <meta name="description" content="MedSeg 医学影像智能分割平台">
   <title>MedSeg · 医学影像智能分割</title>
-  <link rel="stylesheet" href="./styles.css?v=20261020-3">
+  <link rel="stylesheet" href="./styles.css?v=20261203-1">
 </head>
 <body>
   <header class="masthead">
@@ -36,7 +36,7 @@
         <div class="hero-actions">
           <button class="hero-upload" id="heroUpload">选择影像数据 <span>→</span></button>
           <div class="capability-tags" aria-label="平台能力">
-            <span>两类数据集</span><span>分割可视化</span><span>结果下载</span>
+            <span>三类数据集</span><span>分割可视化</span><span>结果下载</span>
           </div>
         </div>
       </div>
@@ -59,23 +59,34 @@
       <div class="workflow-grid">
         <section class="panel upload-panel">
           <div class="panel-index">01</div>
-          <div class="panel-title"><div><span>DATASET</span><h3>选择数据类别</h3></div><small>两类医学影像数据集</small></div>
+          <div class="panel-title"><div><span>DATASET</span><h3>选择数据类别</h3></div><small>三类医学影像数据集</small></div>
 
           <div class="dataset-picker" id="datasetPicker" aria-label="数据类别选择">
-            <button class="active" type="button" data-category="心脏">
-              <img src="./assets/dataset-heart-cover.webp" alt="" loading="lazy"><span class="dataset-code">HT</span><span><b>心脏</b><small>Cardiac MRI</small></span><i>01</i>
+            <button class="active" type="button" data-category="大脑">
+              <img src="./assets/dataset-brain-cover.webp" alt="" loading="lazy"><span class="dataset-code">BR</span><span><b>大脑</b><small>Brain Tumor MRI</small></span><i>01</i>
+            </button>
+            <button type="button" data-category="心脏">
+              <img src="./assets/dataset-heart-cover.webp" alt="" loading="lazy"><span class="dataset-code">HT</span><span><b>心脏</b><small>Cardiac MRI</small></span><i>02</i>
             </button>
             <button type="button" data-category="前列腺">
-              <img src="./assets/dataset-prostate-cover.webp" alt="" loading="lazy"><span class="dataset-code">PR</span><span><b>前列腺</b><small>Prostate MRI</small></span><i>02</i>
+              <img src="./assets/dataset-prostate-cover.webp" alt="" loading="lazy"><span class="dataset-code">PR</span><span><b>前列腺</b><small>Prostate MRI</small></span><i>03</i>
             </button>
           </div>
-          <p class="dataset-label"><i></i>类别选择：心脏 / 前列腺</p>
+          <p class="dataset-label"><i></i>类别选择：大脑 / 心脏 / 前列腺</p>
 
           <div class="library-pane" id="libraryPane">
-            <div class="library-toolbar single">
+            <div class="library-toolbar" id="libraryToolbar">
               <label class="library-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><input id="librarySearch" type="search" placeholder="在当前类别中搜索序号或名称"></label>
+              <select id="brainDatasetFilter" aria-label="筛选脑部数据集与模型">
+                <option value="all">全部脑部模型</option>
+                <option value="brats2020_unet">BraTS2020 · U-Net</option>
+                <option value="brats2020_segresnet">BraTS2020 · SegResNet</option>
+                <option value="brats2020_mednext">BraTS2020 · MedNeXt</option>
+                <option value="brats_africa_unet">BraTS-Africa · U-Net</option>
+                <option value="ucsf_pdgm_unet">UCSF-PDGM · U-Net</option>
+              </select>
             </div>
-            <div class="library-caption"><span id="libraryCount">正在载入心脏数据…</span><small>选择下方具体图像</small></div>
+            <div class="library-caption"><span id="libraryCount">正在载入大脑数据…</span><small>选择下方具体图像</small></div>
             <div class="library-grid" id="libraryGrid" aria-live="polite"></div>
             <div class="library-footer">
               <div class="library-selection" id="librarySelection"><i></i><span>请选择一张具体图像</span></div>
@@ -126,10 +137,10 @@
       </div>
     </section>
 
-    <footer><span>MedSeg Research Platform</span><p>仅供科研可视化，不可单独用于临床诊断。来源：<a href="https://figshare.com/articles/dataset/Left_Atrial_Segmentation_Challenge_2013_MRI_testing/1492989" target="_blank" rel="noopener noreferrer">LA Challenge 2013</a>（CC BY 4.0）与 <a href="https://zenodo.org/records/8026660" target="_blank" rel="noopener noreferrer">PROMISE12</a>（引用要求见仓库说明）。</p></footer>
+    <footer><span>MedSeg Research Platform</span><p>仅供科研可视化，不可单独用于临床诊断。来源：<a href="https://www.med.upenn.edu/cbica/brats2020/data.html" target="_blank" rel="noopener noreferrer">BraTS2020</a>、<a href="https://www.cancerimagingarchive.net/collection/brats-africa/" target="_blank" rel="noopener noreferrer">BraTS-Africa</a>、<a href="https://www.cancerimagingarchive.net/collection/ucsf-pdgm/" target="_blank" rel="noopener noreferrer">UCSF-PDGM</a>、<a href="https://figshare.com/articles/dataset/Left_Atrial_Segmentation_Challenge_2013_MRI_testing/1492989" target="_blank" rel="noopener noreferrer">LA Challenge 2013</a>与<a href="https://zenodo.org/records/8026660" target="_blank" rel="noopener noreferrer">PROMISE12</a>。详细引用与使用说明见仓库。</p></footer>
   </main>
 
   <div class="toast" id="toast" role="status"><span>✓</span><div><b>操作完成</b><small>结果已更新</small></div></div>
-  <script src="./app.js?v=20261020-3"></script>
+  <script src="./app.js?v=20261203-1"></script>
 </body>
 </html>

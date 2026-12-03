@@ -16,6 +16,15 @@ This repository presents de-identified two-dimensional medical image slices and 
 - Website transformation: a representative annotated slice was selected from each volume and exported as a WebP preview. Original filenames, source volume headers, acquisition metadata, and case identifiers are not published.
 - Public labels use sequential anonymous identifiers from `001` through `010`.
 
+## Brain tumor MRI samples
+
+- Sources: [BraTS2020](https://www.med.upenn.edu/cbica/brats2020/data.html), [BraTS-Africa](https://www.cancerimagingarchive.net/collection/brats-africa/), and [UCSF-PDGM](https://www.cancerimagingarchive.net/collection/ucsf-pdgm/).
+- Published subset: 20 de-identified two-dimensional FLAIR slices and their corresponding RS-UAS segmentation overlays, covering five dataset/backbone settings. Four representative samples are shown for each setting.
+- Display settings: BraTS2020 with U-Net, SegResNet, and MedNeXt; BraTS-Africa with U-Net; UCSF-PDGM with U-Net.
+- Website transformation: input slices are rotated to match the supplied overlay orientation and re-encoded as metadata-free lossless WebP files. Public labels use sequential anonymous case aliases and slice indices only.
+- Metrics: Mean, whole-tumor (WT), and tumor-core (TC) Dice values are supplied with the visualization bundle and are displayed to three decimal places.
+- Use conditions: BraTS2020 remains subject to its registered research data terms. BraTS-Africa and UCSF-PDGM require the dataset and TCIA citations specified by their collection pages. Public use should follow the applicable source terms.
+
 ## Use notice
 
 All samples on the website are provided only to demonstrate the image-selection and segmentation-result interface. Do not use the displayed results as a substitute for professional medical judgment.

@@ -3,7 +3,8 @@ const $ = (selector) => document.querySelector(selector);
 const DEMO_DURATION_MS = 5000;
 const DEFAULT_RESULT_URL = "./assets/library/results/heart-acdc-001-result.webp";
 const PAGE_SIZE = 6;
-let selectedCategory = "心脏";
+let selectedCategory = "大脑";
+let selectedBrainSetting = "all";
 let selectedSource = null;
 let running = false;
 let libraryItems = [];
@@ -58,6 +59,10 @@ function selectCategory(category) {
   selectedSource = null;
   libraryPage = 1;
   $("#librarySearch").value = "";
+  selectedBrainSetting = "all";
+  $("#brainDatasetFilter").value = "all";
+  $("#brainDatasetFilter").hidden = category !== "大脑";
+  $("#libraryToolbar").classList.toggle("single", category !== "大脑");
   document.querySelectorAll("#datasetPicker button").forEach((button) => {
     button.classList.toggle("active", button.dataset.category === category);
   });
@@ -83,8 +88,9 @@ function selectLibraryItem(item) {
 function applyLibraryFilters() {
   const query = $("#librarySearch").value.trim().toLowerCase();
   filteredItems = libraryItems.filter((item) => {
-    const text = `${item.title} ${item.code || ""}`.toLowerCase();
-    return item.category === selectedCategory && (!query || text.includes(query));
+    const text = `${item.title} ${item.code || ""} ${item.dataset || ""} ${item.backbone || ""}`.toLowerCase();
+    const matchesSetting = selectedCategory !== "大脑" || selectedBrainSetting === "all" || item.setting === selectedBrainSetting;
+    return item.category === selectedCategory && matchesSetting && (!query || text.includes(query));
   });
   libraryPage = 1;
   renderLibrary();
@@ -194,7 +200,7 @@ function runDemo() {
 function downloadResult() {
   const anchor = document.createElement("a");
   anchor.href = selectedSource?.result || DEFAULT_RESULT_URL;
-  anchor.download = `${selectedSource?.item.id || "medseg-demo"}-result.png`;
+  anchor.download = `${selectedSource?.item.id || "medseg-demo"}-result.webp`;
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
@@ -213,6 +219,10 @@ document.querySelectorAll("#datasetPicker button").forEach((button) => {
   button.addEventListener("click", () => selectCategory(button.dataset.category));
 });
 $("#librarySearch").addEventListener("input", applyLibraryFilters);
+$("#brainDatasetFilter").addEventListener("change", (event) => {
+  selectedBrainSetting = event.target.value;
+  applyLibraryFilters();
+});
 $("#libraryPrev").addEventListener("click", () => { if (libraryPage > 1) { libraryPage -= 1; renderLibrary(); } });
 $("#libraryNext").addEventListener("click", () => { if (libraryPage * PAGE_SIZE < filteredItems.length) { libraryPage += 1; renderLibrary(); } });
 $("#heroUpload").addEventListener("click", () => $(".workspace").scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -233,4 +243,6 @@ if (hero && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 setWorkflowStage("upload");
 resetResult();
 updateRunAvailability();
+$("#brainDatasetFilter").hidden = false;
+$("#libraryToolbar").classList.remove("single");
 loadLibrary();
