@@ -114,7 +114,7 @@ function renderLibrary() {
     card.type = "button";
     card.className = `library-card${selectedSource?.item.id === item.id ? " selected" : ""}`;
     card.dataset.id = item.id;
-    card.innerHTML = `<span class="library-thumb"><img src="${escapeHtml(item.thumbnail || item.input)}" alt="${escapeHtml(item.title)}" loading="lazy"><i>✓</i></span><span class="library-card-copy"><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.code || "MED")}</small></span>`;
+    card.innerHTML = `<span class="library-thumb"><img src="${escapeHtml(item.thumbnail || item.input)}" alt="${escapeHtml(item.title)}" loading="eager" decoding="async"><i>✓</i></span><span class="library-card-copy"><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.code || "MED")}</small></span>`;
     card.addEventListener("click", () => selectLibraryItem(item));
     grid.appendChild(card);
   });
@@ -126,7 +126,7 @@ function renderLibrary() {
 
 async function loadLibrary() {
   try {
-    const response = await fetch("./assets/library/manifest.json", { cache: "no-store" });
+    const response = await fetch("./assets/library/manifest.json?v=20261203-3", { cache: "no-store" });
     if (!response.ok) throw new Error("manifest unavailable");
     const data = await response.json();
     libraryItems = Array.isArray(data) ? data : [];
@@ -159,8 +159,8 @@ function getSegmentationLegend(item) {
   }
   if (item.id.startsWith("heart-acdc-")) {
     return {
-      title: "ACDC 心脏结构模型预测（非人工标注）",
-      note: "三种颜色分别表示右心室、心肌与左心室预测区域。",
+      title: "ACDC 心脏结构分割图例",
+      note: "三种颜色分别表示右心室、心肌与左心室分割区域。",
       items: [
         { code: "RV", label: "右心室", color: "#eb6363" },
         { code: "MYO", label: "心肌", color: "#fbbd51" },
@@ -170,8 +170,8 @@ function getSegmentationLegend(item) {
   }
   if (item.id.startsWith("heart-la-")) {
     return {
-      title: "左心房模型预测（非人工标注）",
-      note: "青绿色区域表示左心房预测范围。",
+      title: "左心房分割图例",
+      note: "青绿色区域表示左心房分割范围。",
       items: [{ code: "LA", label: "左心房", color: "#55cebe" }]
     };
   }
@@ -225,8 +225,12 @@ function applyResultMetadata() {
   renderSegmentationLegend(item);
   $("#resultDisclaimer").textContent = item?.category === "大脑"
     ? "脑部 Dice 为对应病例的三维分割指标，并非当前二维切片的单片指标；当预测与参考中的某一类别均为空时，该类别 Dice 可能记为 1.000。结果仅用于科研演示，不代表临床结论。"
-    : "彩色区域为模型预测叠加，并非人工标注或临床诊断；页面数值为演示素材随附的病例级量化指标，不是网页根据当前单张切片重新计算的结果。";
-  $("#resultLabel").textContent = item?.code ? `PREDICTED · ${item.code}` : "DEMO RESULT";
+    : item?.category === "心脏"
+      ? "彩色区域用于区分心脏结构分割范围；页面数值为演示素材随附的病例级量化指标，不是网页根据当前单张切片重新计算的结果。"
+      : "彩色区域为分割结果展示；页面数值为演示素材随附的病例级量化指标，不是网页根据当前单张切片重新计算的结果。";
+  $("#resultLabel").textContent = item?.code
+    ? item.category === "心脏" ? item.code : `PREDICTED · ${item.code}`
+    : "DEMO RESULT";
 }
 
 function completeDemo() {
@@ -236,7 +240,9 @@ function completeDemo() {
   $("#resultEmpty").classList.remove("processing");
   $("#resultContent").classList.add("show");
   $("#demoResult").src = selectedSource?.result || DEFAULT_RESULT_URL;
-  $("#demoResult").alt = `${selectedSource?.item.title || "医学影像"}模型预测分割叠加结果`;
+  $("#demoResult").alt = selectedSource?.item.category === "心脏"
+    ? `${selectedSource.item.title}心脏结构分割结果`
+    : `${selectedSource?.item.title || "医学影像"}分割叠加结果`;
   applyResultMetadata();
   updateProgress(100, "分割演示完成");
   setWorkflowStage("result");
