@@ -126,7 +126,7 @@ function renderLibrary() {
 
 async function loadLibrary() {
   try {
-    const response = await fetch("./assets/library/manifest.json?v=20261203-6", { cache: "no-store" });
+    const response = await fetch("./assets/library/manifest.json?v=20261203-7", { cache: "no-store" });
     if (!response.ok) throw new Error("manifest unavailable");
     const data = await response.json();
     libraryItems = Array.isArray(data) ? data : [];
@@ -208,6 +208,9 @@ function renderSegmentationLegend(item) {
 
 function applyResultDetails() {
   const item = selectedSource?.item;
+  const resultAlreadyIncludesOriginal = item?.category !== "大脑";
+  $("#comparisonGrid").classList.toggle("single", resultAlreadyIncludesOriginal);
+  $("#comparisonOriginal").hidden = resultAlreadyIncludesOriginal;
   renderSegmentationLegend(item);
   $("#resultDisclaimer").textContent = item?.category === "大脑"
     ? "原始脑部影像与对应分割区域同步展示；颜色用于区分肿瘤区域，仅供科研演示。"
