@@ -144,6 +144,68 @@ function stageForProgress(progress) {
   return "正在整理结果";
 }
 
+function getSegmentationLegend(item) {
+  if (!item) return null;
+  if (item.category === "大脑") {
+    return {
+      title: "RS-UAS 模型预测叠加（非人工标注）",
+      note: "三个区域为嵌套关系，内部类别颜色会覆盖外层颜色。",
+      items: [
+        { code: "WT", label: "全肿瘤", color: "#00d084" },
+        { code: "TC", label: "肿瘤核心", color: "#ffd43b" },
+        { code: "ET", label: "增强肿瘤", color: "#ff4d6d" }
+      ]
+    };
+  }
+  if (item.id.startsWith("heart-acdc-")) {
+    return {
+      title: "ACDC 心脏结构模型预测（非人工标注）",
+      note: "三种颜色分别表示右心室、心肌与左心室预测区域。",
+      items: [
+        { code: "RV", label: "右心室", color: "#eb6363" },
+        { code: "MYO", label: "心肌", color: "#fbbd51" },
+        { code: "LV", label: "左心室", color: "#57cfbb" }
+      ]
+    };
+  }
+  if (item.id.startsWith("heart-la-")) {
+    return {
+      title: "左心房模型预测（非人工标注）",
+      note: "青绿色区域表示左心房预测范围。",
+      items: [{ code: "LA", label: "左心房", color: "#55cebe" }]
+    };
+  }
+  if (item.category === "前列腺") {
+    return {
+      title: "前列腺模型预测（非人工标注）",
+      note: "橙色区域表示前列腺预测范围。",
+      items: [{ code: "PRO", label: "前列腺", color: "#f48451" }]
+    };
+  }
+  return null;
+}
+
+function renderSegmentationLegend(item) {
+  const config = getSegmentationLegend(item);
+  const legend = $("#segmentationLegend");
+  legend.hidden = !config;
+  if (!config) return;
+  $("#legendTitle").textContent = config.title;
+  $("#legendNote").textContent = config.note;
+  const list = $("#legendItems");
+  list.replaceChildren();
+  config.items.forEach((entry) => {
+    const row = document.createElement("span");
+    const swatch = document.createElement("i");
+    const code = document.createElement("b");
+    swatch.style.color = entry.color;
+    swatch.style.background = entry.color;
+    code.textContent = entry.code;
+    row.append(swatch, code, document.createTextNode(entry.label));
+    list.appendChild(row);
+  });
+}
+
 function applyResultMetadata() {
   const item = selectedSource?.item;
   const metrics = item?.metrics || [
@@ -151,11 +213,20 @@ function applyResultMetadata() {
     { label: "分割体积", value: "待导入" },
     { label: "置信度", value: "待导入" }
   ];
-  metrics.slice(0, 3).forEach((metric, index) => {
+  const visibleMetrics = metrics.slice(0, 4);
+  visibleMetrics.forEach((metric, index) => {
     $(`#metricLabel${index + 1}`).textContent = metric.label;
     $(`#metricValue${index + 1}`).textContent = metric.value;
   });
-  $("#resultLabel").textContent = item?.code || "DEMO RESULT";
+  const hasFourthMetric = visibleMetrics.length === 4;
+  $("#metricItem4").hidden = !hasFourthMetric;
+  $("#resultMetrics").classList.toggle("has-four", hasFourthMetric);
+
+  renderSegmentationLegend(item);
+  $("#resultDisclaimer").textContent = item?.category === "大脑"
+    ? "脑部 Dice 为对应病例的三维分割指标，并非当前二维切片的单片指标；当预测与参考中的某一类别均为空时，该类别 Dice 可能记为 1.000。结果仅用于科研演示，不代表临床结论。"
+    : "彩色区域为模型预测叠加，并非人工标注或临床诊断；页面数值为演示素材随附的病例级量化指标，不是网页根据当前单张切片重新计算的结果。";
+  $("#resultLabel").textContent = item?.code ? `PREDICTED · ${item.code}` : "DEMO RESULT";
 }
 
 function completeDemo() {
@@ -165,7 +236,7 @@ function completeDemo() {
   $("#resultEmpty").classList.remove("processing");
   $("#resultContent").classList.add("show");
   $("#demoResult").src = selectedSource?.result || DEFAULT_RESULT_URL;
-  $("#demoResult").alt = `${selectedSource?.item.title || "医学影像"}演示结果`;
+  $("#demoResult").alt = `${selectedSource?.item.title || "医学影像"}模型预测分割叠加结果`;
   applyResultMetadata();
   updateProgress(100, "分割演示完成");
   setWorkflowStage("result");
