@@ -4,7 +4,7 @@ const DEMO_DURATION_MS = 5000;
 const DEFAULT_RESULT_URL = "./assets/library/results/heart-acdc-001-result.webp";
 const PAGE_SIZE = 6;
 let selectedCategory = "大脑";
-let selectedBrainSetting = "all";
+let selectedBrainDataset = "all";
 let selectedSource = null;
 let running = false;
 let libraryItems = [];
@@ -59,7 +59,7 @@ function selectCategory(category) {
   selectedSource = null;
   libraryPage = 1;
   $("#librarySearch").value = "";
-  selectedBrainSetting = "all";
+  selectedBrainDataset = "all";
   $("#brainDatasetFilter").value = "all";
   $("#brainDatasetFilter").hidden = category !== "大脑";
   $("#libraryToolbar").classList.toggle("single", category !== "大脑");
@@ -88,8 +88,8 @@ function selectLibraryItem(item) {
 function applyLibraryFilters() {
   const query = $("#librarySearch").value.trim().toLowerCase();
   filteredItems = libraryItems.filter((item) => {
-    const text = `${item.title} ${item.code || ""} ${item.dataset || ""} ${item.backbone || ""}`.toLowerCase();
-    const matchesSetting = selectedCategory !== "大脑" || selectedBrainSetting === "all" || item.setting === selectedBrainSetting;
+    const text = `${item.title} ${item.code || ""} ${item.dataset || ""}`.toLowerCase();
+    const matchesSetting = selectedCategory !== "大脑" || selectedBrainDataset === "all" || item.dataset === selectedBrainDataset;
     return item.category === selectedCategory && matchesSetting && (!query || text.includes(query));
   });
   libraryPage = 1;
@@ -126,7 +126,7 @@ function renderLibrary() {
 
 async function loadLibrary() {
   try {
-    const response = await fetch("./assets/library/manifest.json?v=20261203-3", { cache: "no-store" });
+    const response = await fetch("./assets/library/manifest.json?v=20261203-4", { cache: "no-store" });
     if (!response.ok) throw new Error("manifest unavailable");
     const data = await response.json();
     libraryItems = Array.isArray(data) ? data : [];
@@ -139,7 +139,7 @@ async function loadLibrary() {
 function stageForProgress(progress) {
   if (progress < 18) return "正在读取影像";
   if (progress < 42) return "正在标准化图像";
-  if (progress < 74) return "正在执行分割推理";
+  if (progress < 74) return "正在匹配分割区域";
   if (progress < 94) return "正在生成区域轮廓";
   return "正在整理结果";
 }
@@ -148,7 +148,7 @@ function getSegmentationLegend(item) {
   if (!item) return null;
   if (item.category === "大脑") {
     return {
-      title: "RS-UAS 模型预测叠加（非人工标注）",
+      title: "脑肿瘤分割区域图例",
       note: "三个区域为嵌套关系，内部类别颜色会覆盖外层颜色。",
       items: [
         { code: "WT", label: "全肿瘤", color: "#00d084" },
@@ -177,8 +177,8 @@ function getSegmentationLegend(item) {
   }
   if (item.category === "前列腺") {
     return {
-      title: "前列腺模型预测（非人工标注）",
-      note: "橙色区域表示前列腺预测范围。",
+      title: "前列腺分割区域图例",
+      note: "橙色区域表示前列腺分割范围。",
       items: [{ code: "PRO", label: "前列腺", color: "#f48451" }]
     };
   }
@@ -224,12 +224,12 @@ function applyResultMetadata() {
 
   renderSegmentationLegend(item);
   $("#resultDisclaimer").textContent = item?.category === "大脑"
-    ? "脑部 Dice 为对应病例的三维分割指标，并非当前二维切片的单片指标；当预测与参考中的某一类别均为空时，该类别 Dice 可能记为 1.000。结果仅用于科研演示，不代表临床结论。"
+    ? "脑部 Dice 为对应病例的三维分割指标，并非当前二维切片的单片指标；当对比区域中的某一类别均为空时，该类别 Dice 可能记为 1.000。结果仅用于科研演示，不代表临床结论。"
     : item?.category === "心脏"
       ? "彩色区域用于区分心脏结构分割范围；页面数值为演示素材随附的病例级量化指标，不是网页根据当前单张切片重新计算的结果。"
       : "彩色区域为分割结果展示；页面数值为演示素材随附的病例级量化指标，不是网页根据当前单张切片重新计算的结果。";
   $("#resultLabel").textContent = item?.code
-    ? item.category === "心脏" ? item.code : `PREDICTED · ${item.code}`
+    ? item.code
     : "DEMO RESULT";
 }
 
@@ -260,8 +260,8 @@ function runDemo() {
   $("#resultContent").classList.remove("show");
   $("#resultEmpty").classList.remove("hide");
   $("#resultEmpty").classList.add("processing");
-  $("#emptyTitle").textContent = "AI 正在分析影像";
-  $("#emptyCopy").textContent = `正在模拟${selectedCategory}影像的模型推理与轮廓生成，请稍候。`;
+  $("#emptyTitle").textContent = "正在处理影像";
+  $("#emptyCopy").textContent = `正在生成${selectedCategory}影像的分割区域与轮廓，请稍候。`;
   $("#runProgress").classList.add("show");
   const startedAt = performance.now();
   const animate = (now) => {
@@ -297,7 +297,7 @@ document.querySelectorAll("#datasetPicker button").forEach((button) => {
 });
 $("#librarySearch").addEventListener("input", applyLibraryFilters);
 $("#brainDatasetFilter").addEventListener("change", (event) => {
-  selectedBrainSetting = event.target.value;
+  selectedBrainDataset = event.target.value;
   applyLibraryFilters();
 });
 $("#libraryPrev").addEventListener("click", () => { if (libraryPage > 1) { libraryPage -= 1; renderLibrary(); } });

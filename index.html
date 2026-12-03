@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0">
   <meta name="description" content="MedSeg 医学影像智能分割平台">
   <title>MedSeg · 医学影像智能分割</title>
-  <link rel="stylesheet" href="./styles.css?v=20261203-3">
+  <link rel="stylesheet" href="./styles.css?v=20261203-4">
 </head>
 <body>
   <header class="masthead">
@@ -77,13 +77,11 @@
           <div class="library-pane" id="libraryPane">
             <div class="library-toolbar" id="libraryToolbar">
               <label class="library-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><input id="librarySearch" type="search" placeholder="在当前类别中搜索序号或名称"></label>
-              <select id="brainDatasetFilter" aria-label="筛选脑部数据集与模型">
-                <option value="all">全部脑部模型</option>
-                <option value="brats2020_unet">BraTS2020 · U-Net</option>
-                <option value="brats2020_segresnet">BraTS2020 · SegResNet</option>
-                <option value="brats2020_mednext">BraTS2020 · MedNeXt</option>
-                <option value="brats_africa_unet">BraTS-Africa · U-Net</option>
-                <option value="ucsf_pdgm_unet">UCSF-PDGM · U-Net</option>
+              <select id="brainDatasetFilter" aria-label="筛选脑部数据集">
+                <option value="all">全部脑部数据集</option>
+                <option value="BraTS2020">BraTS2020</option>
+                <option value="BraTS-Africa">BraTS-Africa</option>
+                <option value="UCSF-PDGM">UCSF-PDGM</option>
               </select>
             </div>
             <div class="library-caption"><span id="libraryCount">正在载入大脑数据…</span><small>选择下方具体图像</small></div>
@@ -126,7 +124,7 @@
               <span><i></i> <b id="resultLabel">DEMO RESULT</b></span>
             </div>
             <div class="segmentation-legend" id="segmentationLegend" hidden aria-label="分割颜色图例">
-              <strong id="legendTitle">模型预测叠加（非人工标注）</strong>
+              <strong id="legendTitle">分割区域图例</strong>
               <div id="legendItems"></div>
               <small id="legendNote"></small>
             </div>
@@ -136,7 +134,7 @@
               <div><span id="metricLabel3">Dice</span><b id="metricValue3">等待分析</b></div>
               <div id="metricItem4" hidden><span id="metricLabel4">ET Dice</span><b id="metricValue4">等待分析</b></div>
             </div>
-            <p class="demo-disclaimer" id="resultDisclaimer">量化数值根据预测掩膜与参考标注计算，仅用于科研演示，不代表临床结论。</p>
+            <p class="demo-disclaimer" id="resultDisclaimer">量化数值随演示素材提供，仅用于科研展示，不代表临床结论。</p>
             <button class="download-button" id="exportResult"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>下载演示结果</button>
           </div>
         </section>
@@ -147,6 +145,6 @@
   </main>
 
   <div class="toast" id="toast" role="status"><span>✓</span><div><b>操作完成</b><small>结果已更新</small></div></div>
-  <script src="./app.js?v=20261203-3"></script>
+  <script src="./app.js?v=20261203-4"></script>
 </body>
 </html>
