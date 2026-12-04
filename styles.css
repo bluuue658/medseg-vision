@@ -236,8 +236,8 @@ footer a:hover { color: #cfeef5; text-decoration-color: currentColor; }
   .workflow-rail { width: 100%; }
   .workflow-rail > i { flex: 1; }
   .workspace h2 { font-size: 18px; }
-  .service-state { padding: 7px 9px; }
-  .service-state span { max-width: 92px; }
+  .service-state { width: max-content; padding: 7px 9px; white-space: nowrap; }
+  .service-state span { max-width: none; white-space: nowrap; }
   .workflow-grid { grid-template-columns: minmax(0, 1fr); }
   .panel { padding: 18px; }
   .panel-index { font-size: 46px; }

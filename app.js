@@ -3,7 +3,7 @@ const $ = (selector) => document.querySelector(selector);
 const DEMO_DURATION_MS = 5000;
 const DEFAULT_RESULT_URL = "./assets/library/results/heart-acdc-001-result.webp";
 const PAGE_SIZE = 6;
-let selectedCategory = "心脏";
+let selectedCategory = "大脑";
 let selectedBrainDataset = "all";
 let selectedSource = null;
 let running = false;
@@ -126,7 +126,7 @@ function renderLibrary() {
 
 async function loadLibrary() {
   try {
-    const response = await fetch("./assets/library/manifest.json?v=20261205-1", { cache: "no-store" });
+    const response = await fetch("./assets/library/manifest.json?v=20261205-2", { cache: "no-store" });
     if (!response.ok) throw new Error("manifest unavailable");
     const data = await response.json();
     libraryItems = Array.isArray(data) ? data : [];
@@ -309,6 +309,6 @@ if (hero && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 setWorkflowStage("upload");
 resetResult();
 updateRunAvailability();
-$("#brainDatasetFilter").hidden = true;
-$("#libraryToolbar").classList.add("single");
+$("#brainDatasetFilter").hidden = false;
+$("#libraryToolbar").classList.remove("single");
 loadLibrary();
