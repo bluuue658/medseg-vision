@@ -126,7 +126,7 @@ function renderLibrary() {
 
 async function loadLibrary() {
   try {
-    const response = await fetch("./assets/library/manifest.json?v=20261204-2", { cache: "no-store" });
+    const response = await fetch("./assets/library/manifest.json?v=20261204-3", { cache: "no-store" });
     if (!response.ok) throw new Error("manifest unavailable");
     const data = await response.json();
     libraryItems = Array.isArray(data) ? data : [];
