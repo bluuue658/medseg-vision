@@ -126,7 +126,7 @@ function renderLibrary() {
 
 async function loadLibrary() {
   try {
-    const response = await fetch("./assets/library/manifest.json?v=20261204-3", { cache: "no-store" });
+    const response = await fetch("./assets/library/manifest.json?v=20261205-1", { cache: "no-store" });
     if (!response.ok) throw new Error("manifest unavailable");
     const data = await response.json();
     libraryItems = Array.isArray(data) ? data : [];
@@ -148,11 +148,11 @@ function getSegmentationLegend(item) {
   if (!item) return null;
   if (item.category === "大脑") {
     return {
-      title: "脑肿瘤分割区域图例",
-      note: "三个区域为嵌套关系，内部类别颜色会覆盖外层颜色。",
+      title: "BraTS 脑肿瘤互斥组织标签",
+      note: "区域定义：TC = 黄色 + 红色；WT = 绿色 + 黄色 + 红色；因此 ET ⊂ TC ⊂ WT。",
       items: [
-        { code: "WT", label: "全肿瘤", color: "#00d084" },
-        { code: "TC", label: "肿瘤核心", color: "#ffd43b" },
+        { code: "ED", label: "瘤周水肿（WT 中除 TC 外）", color: "#00d084" },
+        { code: "NCR/NET", label: "坏死/非增强核心（TC 中除 ET 外）", color: "#ffd43b" },
         { code: "ET", label: "增强肿瘤", color: "#ff4d6d" }
       ]
     };
